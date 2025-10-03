@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/x-icon" href="logo.webp">
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ocean Guardian — Smart Buoy Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#071028; --card:#0b1a2b; --accent:#0fe0c8; --muted:#9fb3c8; --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,#041026 0%, #07213a 60%);color:#e7f6f5;min-height:100vh}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px);position:sticky;top:0;z-index:20}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#0fe0c8,#6be6ff);display:grid;place-items:center;color:#042633;font-weight:800}
+    nav a{color:var(--muted);margin:0 10px;text-decoration:none;font-weight:600}
+    nav a.active{color:var(--accent)}
+    main{padding:28px 32px}
+    .hero{display:grid;grid-template-columns:1fr 480px;gap:30px;align-items:center;margin-bottom:22px}
+    .heroCard{background:linear-gradient(180deg,var(--glass),var(--glass-2));padding:22px;border-radius:16px;box-shadow:0 8px 30px rgba(3,10,18,0.6)}
+    h1{margin:0;font-size:28px}
+    p.lead{color:var(--muted);margin-top:8px}
+    .ctaRow{margin-top:16px;display:flex;gap:12px}
+    .btn{background:var(--accent);color:#042633;padding:10px 14px;border-radius:10px;font-weight:700;border:none;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* device mockup */
+    .deviceBox{background:linear-gradient(180deg,#06283a,#033047);border-radius:18px;padding:18px;color:var(--muted)}
+    .deviceArt{width:100%;height:300px;display:grid;place-items:center}
+
+    /* grid sections */
+    .grid2{display:grid;grid-template-columns:1fr 420px;gap:22px;margin-top:18px}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .card{background:var(--card);padding:14px;border-radius:12px}
+
+    /* dashboard */
+    .dashboard{display:grid;grid-template-columns:520px 1fr;gap:18px}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:16px;border-radius:12px}
+    .smallStat{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02)}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+
+    footer{padding:20px 32px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:980px){.hero{grid-template-columns:1fr;}.grid2{grid-template-columns:1fr}.dashboard{grid-template-columns:1fr}.deviceArt{height:220px}}
+
+    /* simulated LED */
+    .led{width:14px;height:14px;border-radius:50%}
+    .led.green{background:linear-gradient(180deg,#8ef4cf,#00c48a);box-shadow:0 0 8px rgba(0,196,138,0.4)}
+    .led.red{background:linear-gradient(180deg,#ff8b8b,#ff3b3b);box-shadow:0 0 10px rgba(255,59,59,0.35)}
+
+    /* pretty scroll */
+    ::-webkit-scrollbar{height:8px;width:8px}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.06);border-radius:8px}
+
+  </style>
+
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">OG</div>
+      <div>
+        <div style="font-weight:800">Ocean Guardian</div>
+        <div style="font-size:12px;color:var(--muted)">Smart buoy prototype — pH-aware CO₂ mitigation</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#home" class="active" onclick="navTo(event,'home')">Home</a>
+      <a href="#tech" onclick="navTo(event,'tech')">Tech</a>
+      <a href="#prototype" onclick="navTo(event,'prototype')">Prototype</a>
+      <a href="#cost" onclick="navTo(event,'cost')">Costs</a>
+      <a href="#impact" onclick="navTo(event,'impact')">Impact</a>
+    </nav>
+  </header>
+
+  <main id="home">
+    <div class="hero">
+      <div class="heroCard">
+        <h1>Ocean Guardian — Autonomous pH response buoy</h1>
+        <p class="lead">A high‑tech prototype concept that **senses local ocean acidification and uses renewable marine energy to trigger localized alkalinity dosing or electrochemical CO₂ extraction**. Built for reefs, hatcheries, and coastal pilot zones.</p>
+        <div class="ctaRow">
+          <button class="btn" onclick="navToFake('prototype')">Live Demo</button>
+          <button class="btn secondary" onclick="navToFake('tech')">Technical Specs</button>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+          <div style="width:72px">
+            <div style="font-size:12px;color:var(--muted)">Status</div>
+            <div class="smallStat"><span id="statusText">Idle</span><div class="led green" id="statusLed"></div></div>
+          </div>
+          <div style="width:180px">
+            <div style="font-size:12px;color:var(--muted)">Last action</div>
+            <div class="smallStat"><span id="lastAction">—</span></div>
+          </div>
+          <div style="width:150px">
+            <div style="font-size:12px;color:var(--muted)">Power</div>
+            <div class="smallStat" id="powerStat"><span id="powerVal">78%</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="deviceBox">
+        <div style="font-weight:700;margin-bottom:6px">Device preview — imagined mockup</div>
+        <div class="deviceArt" id="deviceArt">
+          <!-- SVG Device mockup -->
+          <svg width="320" height="240" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#0fe0c8"/><stop offset="1" stop-color="#6be6ff"/></linearGradient>
+            </defs>
+            <rect x="10" y="40" width="300" height="160" rx="18" fill="#022233" stroke="#07334a"/>
+            <g transform="translate(28,56)">
+              <rect width="120" height="120" rx="12" fill="#042b3b" stroke="#0a4d5e"/>
+              <text x="12" y="30" fill="#9fd6c9" font-size="12" font-weight="700">Sensor Module</text>
+              <circle cx="60" cy="76" r="28" fill="url(#g1)" opacity="0.95" />
+              <text x="26" y="82" fill="#042633" font-size="11" font-weight="800">pH</text>
+            </g>
+            <g transform="translate(158,56)">
+              <rect width="140" height="74" rx="10" fill="#062b39" stroke="#0c4b57"/>
+              <text x="12" y="20" fill="#9fd6c9" font-size="12" font-weight="700">Energy Harvester</text>
+              <text x="12" y="40" fill="#9fb3c8" font-size="11">Wave + Solar</text>
+            </g>
+            <g transform="translate(158,140)">
+              <rect width="140" height="56" rx="10" fill="#062b39" stroke="#0c4b57"/>
+              <text x="12" y="24" fill="#9fd6c9" font-size="12" font-weight="700">CO₂ Chamber</text>
+              <text x="12" y="40" fill="#9fb3c8" font-size="10">Electrochemical / Dosing</text>
+            </g>
+            <!-- waves -->
+            <path d="M0 210 C40 190,80 230,160 210 C240 190,280 230,320 210" stroke="#0fe0c8" stroke-opacity="0.14" stroke-width="6" fill="none"/>
+          </svg>
+        </div>
+        <div style="margin-top:14px;color:var(--muted);font-size:13px">This is an imagined artwork — for class presentation. The system combines sensors, marine energy and a capture/neutralization chamber.</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div class="panel">
+          <h3 style="margin-top:0">Live Simulation</h3>
+          <canvas id="phChart" height="150"></canvas>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button class="btn" onclick="simulateCO2()">Simulate CO₂ Spike</button>
+            <button class="btn secondary" onclick="resetSim()">Reset</button>
+            <button class="btn secondary" onclick="toggleAuto()" id="autoBtn">Auto Mode: ON</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h3 style="margin:0 0 8px 0">System Logs</h3>
+          <div id="logs" style="height:160px;overflow:auto;padding:8px;border-radius:8px;background:rgba(0,0,0,0.18);font-size:13px;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3 style="margin-top:0">Key Specs (prototype)</h3>
+          <table>
+            <tr><th>Component</th><th>Example</th></tr>
+            <tr><td>pH probe</td><td>Atlas Scientific / SeapHOx (lab grade) — \$150–\$3,000</td></tr>
+            <tr><td>Controller</td><td>ESP32 / Raspberry Pi — \$10–\$70</td></tr>
+            <tr><td>Wave harvester</td><td>Mini WEC concept / model — \$200–\$3,000 (prototype)</td></tr>
+            <tr><td>Electrochemical cell</td><td>Bench cell (DIY) — \$50–\$800; commercial modules higher</td></tr>
+            <tr><td>Peristaltic pump</td><td>\$12–\$80</td></tr>
+            <tr><td>Comms</td><td>WiFi / LoRa / Satellite (coastal vs offshore)</td></tr>
+          </table>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">Total prototype budget (lab scale): <strong>\$600–\$6,000</strong> depending on sensor grade, power and capture hardware. Field-ready buoys scale into the tens of thousands.</div>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h3 style="margin:0 0 8px 0">Pros & Cons</h3>
+          <div style="display:flex;gap:12px">
+            <div style="flex:1">
+              <h4 style="margin:0;color:var(--accent)">Pros</h4>
+              <ul style="margin-top:6px;color:var(--muted)">
+                <li>Localized protection for reefs & hatcheries</li>
+                <li>Low-carbon if powered by marine energy</li>
+                <li>Autonomous operation reduces human intervention</li>
+              </ul>
+            </div>
+            <div style="flex:1">
+              <h4 style="margin:0;color:#ff9b9b">Cons</h4>
+              <ul style="margin-top:6px;color:var(--muted)">
+                <li>Scale mismatch: ocean is huge</li>
+                <li>Ecological & regulatory risks from dosing</li>
+                <li>Energy & cost needs for full capture</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="tech" style="margin-top:22px">
+      <div class="panel">
+        <h2 style="margin-top:0">Technical Architecture</h2>
+        <p style="color:var(--muted)">This section explains the system modules, communication flow and control logic at a glance.</p>
+        <img alt="architecture" style="width:100%;border-radius:12px;margin-top:8px;" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='360'><style>text{font-family:Inter,Arial;fill:%23e7f6f5;font-size:12px}</style><rect x='0' y='0' width='1200' height='360' fill='%23071328'/><rect x='40' y='40' width='260' height='100' rx='12' fill='%230b1a2b' stroke='%23073a4a'/><text x='60' y='68'>Sensor Array</text><text x='60' y='88' font-size='11' fill='%239fb3c8'>pH, temp, salinity, DO</text><rect x='460' y='40' width='260' height='100' rx='12' fill='%230b1a2b'/><text x='520' y='68'>Control Unit</text><text x='520' y='88' font-size='11' fill='%239fb3c8'>ESP32 / Pi + AI logic</text><rect x='880' y='40' width='260' height='100' rx='12' fill='%230b1a2b'/><text x='920' y='68'>Actuator</text><text x='920' y='88' font-size='11' fill='%239fb3c8'>Electrochemical cell / pump</text><text x='300' y='90' font-size='22' fill='%23fffa'>→</text><text x='720' y='90' font-size='22' fill='%23fffa'>→</text></svg>"/>
+
+        <h3 style="margin-top:12px">Control logic (simplified)</h3>
+        <pre style="background:#021526;padding:12px;border-radius:8px;color:#9fd6c9">1) Read sensors every 30s
+2) Calculate rolling 10-min pH baseline
+3) If pH drops more than threshold & persists & power & safety checks pass → trigger dosing/capture
+4) Log action + send alert to cloud
+5) Reevaluate after action; stop if overcorrection risk detected</pre>
+      </div>
+    </section>
+
+    <section id="prototype" style="margin-top:22px">
+      <div class="panel">
+        <h2 style="margin-top:0">Prototype Build Guide (lab scale)</h2>
+        <ol style="color:var(--muted)">
+          <li>Assemble aquarium, add baseline sea-salt mix, measure baseline pH (~8.1).</li>
+          <li>Connect pH probe to ESP32 and log values to local web dashboard.</li>
+          <li>Use a peristaltic pump + small reagent bottle (sodium bicarbonate solution) as dosing actuator.</li>
+          <li>Implement control code: threshold-based dosing with safety limits (max dose/min interval).</li>
+          <li>Power prototype with small solar/battery pack. Validate 24–48h runtime.</li>
+        </ol>
+        <div style="margin-top:8px;color:var(--muted)">Need an exact parts list and wiring diagram? Click the button below to reveal the BOM and wiring sketch.</div>
+        <div style="margin-top:10px"><button class="btn secondary" onclick="toggleBOM()">Show BOM & Wiring</button></div>
+        <div id="bom" style="margin-top:12px;display:none">
+          <h4 style="margin:0">Bill of Materials (example)</h4>
+          <table>
+            <tr><th>Part</th><th>Qty</th><th>Est. price</th></tr>
+            <tr><td>Atlas Scientific pH probe</td><td>1</td><td>\$150</td></tr>
+            <tr><td>ESP32 Dev board</td><td>1</td><td>\$8</td></tr>
+            <tr><td>Peristaltic pump</td><td>1</td><td>\$25</td></tr>
+            <tr><td>12V battery + solar panel</td><td>1 set</td><td>\$120</td></tr>
+            <tr><td>Mini wave harvester (model)</td><td>1</td><td>\$200</td></tr>
+            <tr><td>Waterproof enclosure</td><td>1</td><td>\$35</td></tr>
+            <tr><td>Misc (tubing, salt mix, reagents)</td><td>-</td><td>\$80</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="cost" style="margin-top:22px">
+      <div class="panel">
+        <h2 style="margin-top:0">Cost & Scaling Estimate</h2>
+        <p style="color:var(--muted)">These are approximate & prototypical numbers for a class project — real field deployments require detailed quotes.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card" style="flex:1;min-width:220px">
+            <h4 style="margin:0">Lab prototype</h4>
+            <div style="color:var(--muted)">\$600 — \$6,000</div>
+          </div>
+          <div class="card" style="flex:1;min-width:220px">
+            <h4 style="margin:0">Pilot coastal buoy</h4>
+            <div style="color:var(--muted)">\$20,000 — \$80,000 (marine-grade sensors, buoy, permits)</div>
+          </div>
+          <div class="card" style="flex:1;min-width:220px">
+            <h4 style="margin:0">Permanent farm/reef guardian network</h4>
+            <div style="color:var(--muted)">\$200k+ (multiple buoys, monitoring, verification)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="impact" style="margin-top:22px">
+      <div class="panel">
+        <h2 style="margin-top:0">Environmental, Social & Legal Notes</h2>
+        <ul style="color:var(--muted)">
+          <li>All dosing must be small, tested, and approved — altering local alkalinity can harm organisms if overdone.</li>
+          <li>Permits may be required for any in-water interventions. Consult local coastal authorities.</li>
+          <li>Life-cycle energy accounting is essential: use low-carbon energy to keep net benefit.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>© 2025 Ocean Guardian Prototype — for educational use only</div>
+    <div style="margin-top:6px;color:var(--muted);font-size:12px">Built by Sohan singh for design thinking project. Not a commercial product. All data and simulations are illustrative.</div>
+  </footer>
+
+  <script>
+    // Navigation helpers
+    function navTo(e,id){e.preventDefault();document.getElementById('home').scrollIntoView({behavior:'smooth'});history.replaceState(null,null,'#'+id)}
+    function navToFake(id){document.getElementById('home').scrollIntoView({behavior:'smooth'});}
+
+    // Toggle BOM
+    function toggleBOM(){const b=document.getElementById('bom');b.style.display=(b.style.display==='none')? 'block':'none'}
+
+    // Simulation data
+    const ctx = document.getElementById('phChart').getContext('2d');
+    const timeLabels=[]; const phData=[]; const powerData=[]; let autoMode=true; let powerLevel=78;
+    for(let i=30;i>=0;i--){timeLabels.push((30-i)+':00'); phData.push(8.12 + (Math.random()-0.5)*0.02); powerData.push(powerLevel)}
+
+    const phChart = new Chart(ctx,{type:'line',data:{labels:timeLabels,datasets:[{label:'pH',data:phData,borderWidth:2,tension:0.3,pointRadius:0,fill:true,backgroundColor:'rgba(15,224,200,0.08)',borderColor:'rgba(15,224,200,0.9)' }]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:7.6,max:8.4}}}});
+
+    function log(msg){const d=new Date().toLocaleTimeString(); const el=document.getElementById('logs'); el.innerHTML = `<div>[${d}] ${msg}</div>` + el.innerHTML;}
+
+    function simulateCO2(){ // drop pH rapidly
+      for(let i=0;i<8;i++){phData.push(phData[phData.length-1]-0.05 - Math.random()*0.03); timeLabels.push((phChart.data.labels.length)+':00');}
+      for(let i=0;i<6;i++){phData.push(phData[phData.length-1] + 0.015 + Math.random()*0.02); timeLabels.push((phChart.data.labels.length)+':00');}
+      phChart.update(); log('CO₂ spike simulated — pH dropped'); checkAuto();
+    }
+
+    function resetSim(){timeLabels.length=0;phData.length=0;for(let i=30;i>=0;i--){timeLabels.push((30-i)+':00'); phData.push(8.12 + (Math.random()-0.5)*0.02);} phChart.update(); log('Simulation reset');}
+
+    function toggleAuto(){autoMode=!autoMode; document.getElementById('autoBtn').innerText = 'Auto Mode: ' + (autoMode? 'ON':'OFF'); log('Auto mode ' + (autoMode? 'enabled':'disabled')) }
+
+    function checkAuto(){ // evaluate last pH values
+      const last = phData[phData.length-1]; const baseline = average(phData.slice(Math.max(0,phData.length-12),phData.length-6));
+      const statusLed = document.getElementById('statusLed'); const statusText = document.getElementById('statusText');
+      if(autoMode && last < baseline - 0.06 && powerLevel>20){
+        // trigger action
+        statusLed.className='led red'; statusText.innerText='Active — Neutralizing'; log('Auto-trigger: neutralization started'); document.getElementById('lastAction').innerText = 'Neutralization';
+        // simulate effect: raise pH back slowly
+        for(let i=1;i<=6;i++){phData.push(phData[phData.length-1] + 0.025 + Math.random()*0.01); timeLabels.push((phChart.data.labels.length)+':00');}
+        powerLevel -= 8; updatePower(); phChart.update();
+      } else {
+        statusLed.className='led green'; statusText.innerText='Idle'; document.getElementById('lastAction').innerText='—';
+        log('No action required');
+      }
+    }
+
+    function average(arr){if(arr.length===0) return 8.12; return arr.reduce((a,b)=>a+b,0)/arr.length}
+    function updatePower(){document.getElementById('powerVal').innerText = Math.max(0,Math.round(powerLevel)) + '%';}
+
+    // run periodic checks
+    setInterval(()=>{ // append a small drift
+      phData.push(phData[phData.length-1] + (Math.random()-0.5)*0.01); timeLabels.push((phChart.data.labels.length)+':00'); if(phData.length>120){phData.shift(); timeLabels.shift()} phChart.update(); checkAuto(); },4000);
+
+    // initial log
+    log('Dashboard ready — prototype simulation running');
+
+  </script>
+</body>
+</html>
